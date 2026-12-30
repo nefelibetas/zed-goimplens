@@ -33,6 +33,22 @@ CodeLens must be enabled for Go, and the server must be listed alongside `gopls`
 }
 ```
 
+Optional server settings:
+
+```json
+{
+  "lsp": {
+    "go-impl-lens": {
+      "initialization_options": {
+        "includeTests": true
+      }
+    }
+  }
+}
+```
+
+- `includeTests` (default `false`): include `_test.go` files in analysis, so mock/fake implementations declared in tests show up in interface implementation counts and method lenses.
+
 ## Server binary resolution
 
 The extension looks for the language server in this order:
