@@ -2,11 +2,21 @@
 
 Zed extension for **GoImplLens**: CodeLens for Go interface implementation relationships.
 
-- **Interfaces**: `N implementations` — click to view the concrete types that implement the interface.
-- **Concrete methods**: `implements pkg.Interface` — click to jump to the interface method declaration(s) the method satisfies.
+- **Interfaces**: `N implementations: TypeA, TypeB, +N more` — click the lens to open the list of concrete types in the module that implement the interface and jump to any of them.
+- **Concrete methods**: `implements pkg.Interface` — click the lens to jump to the interface method declaration. Both interfaces declared in the current module and imported/standard-library interfaces (such as `io.Writer`) are supported.
 
 The extension is only a thin launcher: it downloads and starts the `goimplens` language server from the
 [GoImplens](https://github.com/nefelibetas/GoImplens) releases. All analysis runs in the Go server.
+
+## Preview
+
+Interface implementation count with concrete type names (click to view implementations):
+
+![Interface implementation count](docs/images/interface-implementations.png)
+
+Method implementation marker — works for interfaces in the current module and for imported / standard-library interfaces such as `io.Writer` (click to jump to the interface method):
+
+![Method implements interface](docs/images/method-implements.png)
 
 ## Settings
 
