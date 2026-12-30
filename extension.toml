@@ -3,7 +3,7 @@ name = "GoImplLens"
 description = "Zed-only Go interface implementation CodeLens: implementation counts, implementations navigation, and interface-method markers"
 version = "1.0.0"
 schema_version = 1
-authors = ["nefelibetas <1241142935@qq.com>"]
+authors = ["nefelibetas <bridgefishdev@foxmail.com>"]
 repository = "https://github.com/nefelibetas/zed-goimplens"
 
 [language_servers.go-impl-lens]
