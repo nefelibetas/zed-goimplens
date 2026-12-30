@@ -1,4 +1,4 @@
-id = "go-impl-lens"
+id = "go-impl-lens-lsp"
 name = "GoImplLens"
 description = "Zed-only Go interface implementation CodeLens: implementation counts, implementations navigation, and interface-method markers"
 version = "1.0.0"
