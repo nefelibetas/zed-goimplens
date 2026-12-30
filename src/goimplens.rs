@@ -73,8 +73,13 @@ impl GoImplLensExtension {
             language_server_id,
             &zed::LanguageServerInstallationStatus::Downloading,
         );
-        zed::download_file(&download_url, "", zed::DownloadedFileType::GzipTar)
-            .map_err(|e| format!("failed to download {download_url}: {e}"))?;
+        zed::download_file(&download_url, "", zed::DownloadedFileType::GzipTar).map_err(|e| {
+            format!(
+                "failed to download {download_url}: {e}. \
+                 If GitHub is unreachable, build `goimplens` from https://github.com/nefelibetas/GoImplens \
+                 and place the binary on your PATH or in the extension directory."
+            )
+        })?;
         zed::make_file_executable(binary_name)?;
 
         self.cached_binary_path = Some(binary_name.to_string());
