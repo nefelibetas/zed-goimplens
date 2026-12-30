@@ -4,6 +4,7 @@ use zed_extension_api::{self as zed, Result};
 
 const LS_BINARY: &str = "goimplens";
 const LS_GITHUB_REPO: &str = "nefelibetas/GoImplens";
+const LS_PATH_ENV: &str = "GOIMPLENS_PATH";
 
 struct GoImplLensExtension {
     cached_binary_path: Option<String>,
@@ -25,12 +26,42 @@ impl GoImplLensExtension {
         Ok((os.to_string(), arch.to_string()))
     }
 
+    fn resolve_configured_path(worktree: &zed::Worktree) -> Option<String> {
+        let value = worktree
+            .shell_env()
+            .into_iter()
+            .find(|(key, _)| key == LS_PATH_ENV)
+            .map(|(_, value)| value)?;
+        let trimmed = value.trim().trim_matches('"').trim_matches('\'');
+        if trimmed.is_empty() {
+            return None;
+        }
+        if fs::metadata(trimmed).is_ok_and(|stat| stat.is_file()) {
+            return Some(trimmed.to_string());
+        }
+        // Allow configuring a directory containing the binary.
+        let candidate = if cfg!(windows) {
+            format!("{}\\goimplens.exe", trimmed.trim_end_matches(['/', '\\']))
+        } else {
+            format!("{}/goimplens", trimmed.trim_end_matches('/'))
+        };
+        if fs::metadata(&candidate).is_ok_and(|stat| stat.is_file()) {
+            return Some(candidate);
+        }
+        None
+    }
+
     fn language_server_binary_path(
         &mut self,
         language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<String> {
-        // 1. Prefer a binary the user built or installed themselves.
+        // 1. Explicit path configured through $GOIMPLENS_PATH.
+        if let Some(path) = Self::resolve_configured_path(worktree) {
+            return Ok(path);
+        }
+
+        // 2. Prefer a binary the user built or installed themselves.
         if let Some(path) = worktree.which(LS_BINARY) {
             return Ok(path);
         }
@@ -77,7 +108,7 @@ impl GoImplLensExtension {
             format!(
                 "failed to download {download_url}: {e}. \
                  If GitHub is unreachable, build `goimplens` from https://github.com/nefelibetas/GoImplens \
-                 and place the binary on your PATH or in the extension directory."
+                 and set GOIMPLENS_PATH to the binary (or its directory), or place the binary on your PATH."
             )
         })?;
         zed::make_file_executable(binary_name)?;

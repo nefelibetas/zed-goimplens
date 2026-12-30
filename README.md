@@ -21,6 +21,17 @@ go build -o goimplens .     # goimplens.exe on Windows
 ```
 
 Make `goimplens` / `goimplens.exe` available on your `PATH`, or place it in the extension directory.
+You can also point the extension at a specific binary (or directory containing it) with the
+`GOIMPLENS_PATH` environment variable:
+
+```sh
+export GOIMPLENS_PATH=/path/to/goimplens          # or a directory containing goimplens
+export GOIMPLENS_PATH=C:\\tools\\goimplens.exe    # Windows
+```
+
+The extension resolves the server in this order: `GOIMPLENS_PATH` → binary on `PATH` → binary in the extension
+directory → downloaded GitHub release.
+
 Then install this repository as a Zed dev extension (`zed: install dev extension`).
 
 Check the extension crate:
