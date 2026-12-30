@@ -1,48 +1,16 @@
 # zed-goimplens
 
-> Repository: https://github.com/nefelibetas/zed-goimplens
+Zed extension for **GoImplLens**: CodeLens for Go interface implementation relationships.
 
-Zed extension for **GoImplLens**: Go interface implementation CodeLens.
+- **Interfaces**: `N implementations` — click to view the concrete types that implement the interface.
+- **Concrete methods**: `implements pkg.Interface` — click to jump to the interface method declaration(s) the method satisfies.
 
-- **Interfaces**: `N implementations` — click to list the concrete struct/type implementations.
-- **Concrete methods**: `implements pkg.Interface` — click to jump to the interface method(s) the method satisfies.
+The extension is only a thin launcher: it downloads and starts the `goimplens` language server from the
+[GoImplens](https://github.com/nefelibetas/GoImplens) releases. All analysis runs in the Go server.
 
-The extension only downloads and launches the `goimplens` binary from the
-[GoImplens](https://github.com/nefelibetas/GoImplens) releases. All analysis runs in the Go language server.
+## Settings
 
-## Local development
-
-Build the server binary:
-
-```sh
-git clone https://github.com/nefelibetas/GoImplens.git
-cd GoImplens
-go build -o goimplens .     # goimplens.exe on Windows
-```
-
-Make `goimplens` / `goimplens.exe` available on your `PATH`, or place it in the extension directory.
-You can also point the extension at a specific binary (or directory containing it) with the
-`GOIMPLENS_PATH` environment variable:
-
-```sh
-export GOIMPLENS_PATH=/path/to/goimplens          # or a directory containing goimplens
-export GOIMPLENS_PATH=C:\\tools\\goimplens.exe    # Windows
-```
-
-The extension resolves the server in this order: `GOIMPLENS_PATH` → binary on `PATH` → binary in the extension
-directory → downloaded GitHub release.
-
-Then install this repository as a Zed dev extension (`zed: install dev extension`).
-
-Check the extension crate:
-
-```sh
-cargo check --target wasm32-wasip1
-```
-
-## Zed settings
-
-CodeLens must be enabled and the server must be added alongside `gopls`:
+CodeLens must be enabled for Go, and the server must be listed alongside `gopls`:
 
 ```json
 {
@@ -55,9 +23,53 @@ CodeLens must be enabled and the server must be added alongside `gopls`:
 }
 ```
 
+## Server binary resolution
+
+The extension looks for the language server in this order:
+
+1. `GOIMPLENS_PATH` — path to the binary, or a directory containing it
+2. `goimplens` on `PATH`
+3. `goimplens` in the extension work directory
+4. latest GitHub release asset for the current platform
+
+Examples for step 1:
+
+```sh
+# Unix
+export GOIMPLENS_PATH=/path/to/goimplens
+
+# Windows
+set GOIMPLENS_PATH=C:\path\to\goimplens.exe
+```
+
+If GitHub release downloads are blocked on your network, build the server and point `GOIMPLENS_PATH` at it.
+
+## Supported platforms
+
+Prebuilt release assets are published for Linux, macOS, and Windows on amd64 and arm64.
+
 ## Notes
 
-- Implementation counts and method markers cover the current Go module (types declared in the module plus their interfaces). Interfaces from imported packages are used to label methods (e.g. `implements io.Reader.Read`).
+- Implementation counts and method markers cover the current Go module. Interfaces from imported packages are used to label methods (for example `implements io.Reader`), and their declarations are resolved to source on click.
 - Windows paths (`file:///C:/...`) and case-insensitive path matching are handled.
-- The module is cached and reloaded in the background after save/watch events; a `workspace/codeLens/refresh` request updates lenses without blocking the editor.
-- Interface *reference* counts from the original golens are intentionally not included.
+- The module is cached and reloaded in the background when declarations change; a `workspace/codeLens/refresh` request updates lenses without blocking the editor.
+- Interface reference counts from the original golens are intentionally not included.
+
+## Local development
+
+Build the server:
+
+```sh
+git clone https://github.com/nefelibetas/GoImplens.git
+cd GoImplens
+go build -o goimplens .     # goimplens.exe on Windows
+```
+
+Make `goimplens` available on your `PATH`, set `GOIMPLENS_PATH`, or place it in the extension directory.
+Then install this repository as a Zed dev extension (`zed: install dev extension`).
+
+Check the extension crate:
+
+```sh
+cargo check --target wasm32-wasip1
+```
