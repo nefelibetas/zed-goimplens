@@ -1,0 +1,12 @@
+[package]
+name = "goimplens"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+zed_extension_api = "0.7.0"
+
+[lib]
+path = "src/goimplens.rs"
+crate-type = ["cdylib"]
